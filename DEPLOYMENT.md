@@ -3,8 +3,8 @@
 The owner authorized a separate Fly app, `whakauru`, for the consulting website.
 Service releases leave the `inclusy` app, volumes, secrets and custom domains untouched;
 since November 16, 2026 that app only redirects (see "Retired Inclusy hosts").
-Rebrand work is on `codex/working-access-rebrand`; merging experimental branches is
-not a prerequisite. The private project-home repository is never a build context.
+Since December 9, 2026, service releases are cut from a clean `main` checkout;
+other branches are not release sources. The private project-home repository is never a build context.
 
 ## Release procedure
 

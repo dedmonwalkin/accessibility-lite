@@ -1,8 +1,9 @@
 # Consulting-only release candidate
 
 September 24 current state: **Working Access** is the selected brand and
-`https://workingaccess.org` the approved canonical origin. Release branch:
-`codex/working-access-rebrand`, based on `703e1df`. After approving rebrand
+`https://workingaccess.org` the approved canonical origin. Release branch
+at the time: `codex/working-access-rebrand`, based on `703e1df` (since
+December 9, 2026, releases come from `main`; see DEPLOYMENT.md). After approving rebrand
 checkpoint `cd27bd9`, the owner authorized deployment, new-domain routing and
 retiring Whakauru to redirects. The owner confirms `bob@workingaccess.org` is
 tested; it is now the default contact. `REDIRECT_HOSTS` in `fly.service.toml`
