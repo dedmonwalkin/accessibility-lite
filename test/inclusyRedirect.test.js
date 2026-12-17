@@ -43,6 +43,7 @@ test('retired Inclusy hosts redirect to Working Access and no longer accept medi
           assert.equal(res.status, 308, `${method} ${host}${path}`);
           assert.equal(res.headers.location, `https://workingaccess.org${path}`);
           assert.equal(res.headers['cache-control'], 'no-store');
+          assert.equal(res.headers['strict-transport-security'], 'max-age=86400');
           assert.doesNotMatch(res.body, /Inclusy|<!doctype/i);
         }
       }
