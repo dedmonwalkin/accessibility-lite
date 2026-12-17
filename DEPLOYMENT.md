@@ -37,6 +37,22 @@ If the new release fails, pause the machine while fixing it instead.
 6. Verify HTTPS, homepage/contact, `/health`, fonts, security headers, and 404s
    for media routes and POST `/v1/jobs`. Check Fly health and browser controls.
 
+### HSTS
+
+The service site sends `Strict-Transport-Security: max-age=86400` (one day) on
+every response, including redirects from the old hosts in REDIRECT_HOSTS.
+After a release, check it with
+`curl -sI https://workingaccess.org/ | grep -i strict-transport`.
+
+Raise `max-age` in `src/serviceServer.js` one step at a time, each as its own
+reviewed release, after the site has stayed healthy over HTTPS at the step
+before: one day, then one week (`604800`), one month (`2592000`), and one year
+(`31536000`). Do not add `includeSubDomains` until every subdomain of
+workingaccess.org (including any mail or tracking hosts) serves valid HTTPS.
+Do not add `preload` without a separate founder decision: preload-list removal
+takes months. To back out, release `max-age=0`; browsers drop the policy on
+their next HTTPS visit.
+
 This config selects the service-only Dockerfile and an explicit build allowlist.
 The normal release uses one shared 256 MB machine that auto-stops when idle and
 auto-starts for requests; the approved release restores that behavior.

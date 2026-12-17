@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { request } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { createServiceServer } from '../src/serviceServer.js';
+import { createServiceServer, HSTS } from '../src/serviceServer.js';
 
 let server, base;
 before(async () => {
@@ -182,4 +182,19 @@ test('service CSP permits only its exact inline scripts and blocks network/form 
   }
   assert.equal(res.headers.get('x-content-type-options'), 'nosniff');
   assert.equal(res.headers.get('referrer-policy'), 'no-referrer');
+});
+
+test('every service response sends a conservative HSTS policy without includeSubDomains or preload', async () => {
+  assert.equal(HSTS, 'max-age=86400');
+  for (const [path, status] of [['/', 200], ['/health', 200], ['/static/fonts/OFL.txt', 200], ['/media', 404]]) {
+    const res = await fetch(base + path);
+    assert.equal(res.status, status, path);
+    assert.equal(res.headers.get('strict-transport-security'), HSTS, path);
+    await res.text();
+  }
+  const write = await fetch(base + '/', { method: 'POST', body: 'x' });
+  assert.equal(write.status, 405);
+  assert.equal(write.headers.get('strict-transport-security'), HSTS);
+  await write.text();
+  assert.doesNotMatch(HSTS, /includeSubDomains|preload/i);
 });

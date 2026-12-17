@@ -13,6 +13,13 @@ const ASSETS = new Map([
     [`fonts/atkinson-${weight}-${subset}.woff2`, 'font/woff2']))
 ]);
 
+// Browsers ignore this header on plain HTTP, and Fly's force_https redirects
+// HTTP first, so it only takes effect once a visitor has reached HTTPS.
+// Start at one day, without includeSubDomains or preload: a short max-age can
+// be lowered or removed within a day if anything goes wrong. Raise it in steps
+// (see DEPLOYMENT.md, "HSTS") once the site has stayed healthy at each step.
+export const HSTS = 'max-age=86400';
+
 function securityHeaders(res, html = '') {
   const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map(([, script]) => `'sha256-${createHash('sha256').update(script).digest('base64')}'`);
@@ -22,6 +29,7 @@ function securityHeaders(res, html = '') {
     "connect-src 'none'", "form-action 'none'", "base-uri 'none'",
     "frame-ancestors 'none'", "object-src 'none'"
   ].join('; '));
+  res.setHeader('Strict-Transport-Security', HSTS);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
